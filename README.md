@@ -2,7 +2,9 @@
 
 A local Python application for retrieving evidence from private documents, displaying source-grounded answers, and demonstrating controlled inventory and maintenance workflows. FastAPI serves the backend; Streamlit provides the interface; LangGraph coordinates persistent requests and human approval.
 
-**This repository contains source code and empty configuration templates only.** Documents, models, indexes, operational databases, conversations, predictions, logs, evaluation labels and execution artifacts remain on your computer. No customer corpus or original execution history is distributed.
+![Local Agentic RAG assistant showing the navigation sidebar, empty document library, and message box with a chatbot sticker](docs/interface.png)
+
+**The repository includes the application, documentation, tests, and empty configuration templates.** Documents, models, indexes, operational databases, conversations, predictions, logs, evaluation labels and execution artifacts remain on your computer. No customer corpus or original execution history is distributed.
 
 The interface starts with an empty document library. It does not need an LLM or embedding model merely to open. Document questions abstain with setup guidance until a corpus is indexed and explicitly activated.
 

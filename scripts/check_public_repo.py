@@ -3,7 +3,7 @@
 
 In a Git repository, inspect the actual index blobs (what a commit would contain).
 Outside Git, inspect the complete export directory. The checker deliberately
-fails on local data, generated artifacts, binary assets, symlinks, personal home
+fails on local data, generated artifacts, unreviewed binary assets, symlinks, personal home
 paths, optional confidential terms and common credential signatures. It is an additional
 release check, not a general-purpose secret or personal-data classifier.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -19,6 +20,8 @@ import sys
 
 
 MAX_BYTES = 2 * 1024 * 1024
+REVIEWED_SCREENSHOT_PATH = "docs/interface.png"
+REVIEWED_SCREENSHOT_SHA256 = "ba98265069ba7f5d6aaeb60004d767a1e3859c9052d0e296b7507d9fdd849203"
 PRIVATE_DIRS = {"data", "artifacts", "logs", ".cache", ".venv", "venv",
                 "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
                 "node_modules", "build", "dist", "uploads", "predictions"}
@@ -66,6 +69,8 @@ def _allowed_path(relative: str) -> str | None:
         return "data, binary, model or generated file"
     if path.suffix.lower() == ".json":
         return None if relative in ALLOWED_JSON else "only reviewed configuration templates may be JSON"
+    if relative == REVIEWED_SCREENSHOT_PATH:
+        return None
     if path.suffix.lower() in CODE_SUFFIXES or path.name in DOTFILES or path.name in ROOT_NAMES:
         return None
     return "file type is outside the public source allowlist"
@@ -82,6 +87,10 @@ def inspect_file(relative: str, data: bytes, *, mode: str = "100644", forbidden_
         return [Finding(relative, "submodules require a separate publication review")]
     if len(data) > MAX_BYTES:
         return [Finding(relative, "file exceeds the source-only size limit")]
+    if relative == REVIEWED_SCREENSHOT_PATH:
+        if hashlib.sha256(data).hexdigest() != REVIEWED_SCREENSHOT_SHA256:
+            return [Finding(relative, "screenshot differs from the reviewed image")]
+        return []
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:

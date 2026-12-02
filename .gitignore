@@ -1,4 +1,4 @@
-# Publish source/config templates only. Runtime content stays local by default.
+# Publish source, configuration templates and reviewed documentation. Runtime content stays local.
 *
 !.gitignore
 !.gitattributes
@@ -25,6 +25,7 @@
 !config/models.example.json
 !docs/
 !docs/**/*.md
+!/docs/interface.png
 
 # Explicit sensitive/generated exclusions remain even inside allowed folders.
 **/__pycache__/
